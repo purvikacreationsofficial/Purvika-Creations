@@ -1,4 +1,4 @@
-import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode, Variant } from '../types';
+import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode, Variant, DiscountCode, DiscountInput } from '../types';
 import type { Repository, SessionRecord } from './repository';
 import { generateId } from '../utils';
 import { normalizeImageUrls } from '../products/config';
@@ -11,6 +11,7 @@ export class MockRepository implements Repository {
   private addresses: Map<string, Address> = new Map();
   private preorders: Map<string, Preorder> = new Map();
   private loginCodes: Map<string, LoginCode> = new Map();
+  private discounts: Map<string, DiscountCode> = new Map();
   private kvCache: Product[] | null = null;
 
   constructor() {
@@ -251,7 +252,7 @@ export class MockRepository implements Repository {
     const now = new Date().toISOString();
     const paymentMethod = input.paymentMethod ?? 'online';
     const codFeePaise = input.codFeePaise ?? 0;
-    const order: Order = { id, user_id: input.userId, status: 'created', total_paise: input.totalPaise, payment_method: paymentMethod, cod_fee_paise: codFeePaise, delivery_mode: input.deliveryMode ?? 'courier', delivery_fee_paise: input.deliveryFeePaise ?? 0, razorpay_order_id: input.providerOrderId ?? null, razorpay_payment_id: null, shipping_name: input.shippingName ?? null, shipping_phone: input.shippingPhone ?? null, shipping_alt_phone: input.shippingAltPhone ?? null, shipping_address: input.shippingAddress ?? null, fulfilment_status: 'pending', cancelled_at: null, cancel_reason: null, payment_collected_at: null, delivered_at: null, created_at: now, updated_at: now };
+    const order: Order = { id, user_id: input.userId, status: 'created', total_paise: input.totalPaise, payment_method: paymentMethod, cod_fee_paise: codFeePaise, discount_code: input.discountCode ?? null, discount_paise: input.discountPaise ?? 0, delivery_mode: input.deliveryMode ?? 'courier', delivery_fee_paise: input.deliveryFeePaise ?? 0, razorpay_order_id: input.providerOrderId ?? null, razorpay_payment_id: null, shipping_name: input.shippingName ?? null, shipping_phone: input.shippingPhone ?? null, shipping_alt_phone: input.shippingAltPhone ?? null, shipping_address: input.shippingAddress ?? null, fulfilment_status: 'pending', cancelled_at: null, cancel_reason: null, payment_collected_at: null, delivered_at: null, created_at: now, updated_at: now };
     const items: OrderItem[] = input.items.map((item) => ({ id: generateId(), order_id: id, product_id: item.productId, name_snapshot: item.nameSnapshot, price_paise_snapshot: item.pricePaiseSnapshot, quantity: item.quantity, variant_id: item.variantId ?? null, variant_label: item.variantLabel ?? null, variant_value: item.variantValue ?? null, mrp_paise_snapshot: item.mrpPaiseSnapshot ?? null }));
     const orderWithItems: OrderWithItems = { ...order, items };
     this.orders.set(id, orderWithItems);
@@ -390,5 +391,42 @@ export class MockRepository implements Repository {
 
   async getAddressCount(userId: string): Promise<number> {
     return Array.from(this.addresses.values()).filter((a) => a.user_id === userId).length;
+  }
+
+  async getAllDiscounts(): Promise<DiscountCode[]> {
+    return Array.from(this.discounts.values()).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  async createDiscount(input: DiscountInput): Promise<DiscountCode> {
+    const now = new Date().toISOString();
+    const discount: DiscountCode = { ...input, id: generateId(), code: input.code.toUpperCase(), used_count: 0, created_at: now, updated_at: now };
+    this.discounts.set(discount.id, discount);
+    return discount;
+  }
+
+  async updateDiscount(input: DiscountInput): Promise<DiscountCode> {
+    const existing = this.discounts.get(input.id!);
+    if (!existing) throw new Error('Discount not found');
+    const updated: DiscountCode = { ...existing, ...input, id: existing.id, code: input.code.toUpperCase(), updated_at: new Date().toISOString() };
+    this.discounts.set(updated.id, updated);
+    return updated;
+  }
+
+  async deleteDiscount(id: string): Promise<void> {
+    this.discounts.delete(id);
+  }
+
+  async getDiscountForCheckout(code: string, subtotalPaise: number, nowIso: string): Promise<{ discount: DiscountCode; discountPaise: number } | null> {
+    const discount = Array.from(this.discounts.values()).find((item) => item.code.toUpperCase() === code.trim().toUpperCase() && item.active && (!item.starts_at || item.starts_at <= nowIso) && (!item.expires_at || item.expires_at > nowIso) && (item.max_uses === null || item.used_count < item.max_uses));
+    if (!discount || subtotalPaise < discount.minimum_order_paise) return null;
+    const raw = discount.discount_type === 'percentage' ? Math.floor(subtotalPaise * discount.discount_value / 100) : discount.discount_value;
+    return { discount, discountPaise: Math.max(0, Math.min(raw, subtotalPaise)) };
+  }
+
+  async claimDiscount(code: string, nowIso: string): Promise<boolean> {
+    const discount = Array.from(this.discounts.values()).find((item) => item.code.toUpperCase() === code.trim().toUpperCase() && item.active && (!item.starts_at || item.starts_at <= nowIso) && (!item.expires_at || item.expires_at > nowIso) && (item.max_uses === null || item.used_count < item.max_uses));
+    if (!discount) return false;
+    this.discounts.set(discount.id, { ...discount, used_count: discount.used_count + 1, updated_at: nowIso });
+    return true;
   }
 }

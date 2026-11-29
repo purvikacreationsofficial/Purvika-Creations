@@ -36,6 +36,7 @@ const checkoutSchema = z.object({
     address: z.string().min(1, 'Address is required').max(2000),
   }),
   paymentMethod: z.enum(['online', 'cod']).optional(),
+  discountCode: z.string().trim().max(40).optional(),
   deliveryMode: z.string().optional(),
 });
 
@@ -63,7 +64,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       return sendJson(400, { error: 'validation_failed', details: parsed.error.issues.map((i) => i.message) });
     }
 
-    const { items, shipping, paymentMethod } = parsed.data;
+    const { items, shipping, paymentMethod, discountCode } = parsed.data;
     const deliveryModeRaw = parsed.data.deliveryMode ?? 'courier';
     if (!isDeliveryMode(deliveryModeRaw)) {
       return sendJson(400, { error: 'invalid_delivery_mode' });
@@ -117,6 +118,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       return sendJson(400, { error: 'invalid_total' });
     }
 
+    const nowIso = new Date().toISOString();
+    const discountResult = discountCode ? await repo.getDiscountForCheckout(discountCode, itemTotalPaise, nowIso) : null;
+    if (discountCode && !discountResult) {
+      return sendJson(400, { error: 'invalid_discount_code' });
+    }
+    const discountPaise = discountResult?.discountPaise ?? 0;
+    const discountedItemTotalPaise = itemTotalPaise - discountPaise;
     const method = paymentMethod ?? 'online';
     const codEnabled = context.env.COD_ENABLED !== 'false';
 
@@ -155,6 +163,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         totalPaise,
         paymentMethod: 'cod',
         codFeePaise: COD_FEE_PAISE,
+        discountCode: discountResult?.discount.code,
+        discountPaise,
         deliveryMode,
         deliveryFeePaise,
         shippingName: shipping.name,
@@ -170,11 +180,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         codFeePaise: COD_FEE_PAISE,
         deliveryMode,
         deliveryFeePaise,
+        discountPaise,
       });
     }
 
     // Online payment
-    const providerAmount = itemTotalPaise + deliveryFeePaise;
+    const providerAmount = discountedItemTotalPaise + deliveryFeePaise;
     const { provider, mode } = getPaymentProvider(context.env as { PAYMENT_MODE?: string; RAZORPAY_KEY_ID?: string; RAZORPAY_KEY_SECRET?: string });
     let providerOrderId: string;
     let keyId: string | undefined;
@@ -192,11 +203,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       return sendJson(502, { error: 'provider_order_failed' });
     }
 
+    if (discountCode && !(await repo.claimDiscount(discountCode, nowIso))) {
+      return sendJson(409, { error: 'discount_unavailable' });
+    }
     const order = await repo.createOrder({
       userId: user.id,
       totalPaise: providerAmount,
       paymentMethod: 'online',
       codFeePaise: 0,
+      discountCode: discountResult?.discount.code,
+      discountPaise,
       deliveryMode,
       deliveryFeePaise,
       providerOrderId,

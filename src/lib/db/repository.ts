@@ -1,4 +1,4 @@
-import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode } from '../types';
+import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode, DiscountCode, DiscountInput } from '../types';
 
 export interface SessionRecord {
   id: string;
@@ -69,4 +69,11 @@ export interface Repository {
   deleteAddress(addressId: string, userId: string): Promise<void>;
   setDefaultAddress(addressId: string, userId: string): Promise<void>;
   getAddressCount(userId: string): Promise<number>;
+  // Discounts
+  getAllDiscounts(): Promise<DiscountCode[]>;
+  createDiscount(input: DiscountInput): Promise<DiscountCode>;
+  updateDiscount(input: DiscountInput): Promise<DiscountCode>;
+  deleteDiscount(id: string): Promise<void>;
+  getDiscountForCheckout(code: string, subtotalPaise: number, nowIso: string): Promise<{ discount: DiscountCode; discountPaise: number } | null>;
+  claimDiscount(code: string, nowIso: string): Promise<boolean>;
 }

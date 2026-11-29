@@ -1,4 +1,4 @@
-import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode, Variant } from '../types';
+import type { User, Product, CatalogData, ProductInput, ApprovalStatus, Role, Order, OrderItem, OrderWithItems, OrderInput, Address, AddressInput, ProfileInput, DeliveryMode, Preorder, PreorderInput, StockStatus, SaleMode, LoginCode, Variant, DiscountCode, DiscountInput } from '../types';
 import type { Repository, SessionRecord } from './repository';
 import { generateId } from '../utils';
 import { normalizeImageUrls } from '../products/config';
@@ -66,6 +66,19 @@ interface KVNamespace {
 }
 
 const KV_KEY = 'LIVE_STOREFRONT_DATA';
+
+type RawDiscountRow = Omit<DiscountCode, 'active'> & { active: number | boolean };
+
+function normalizeDiscount(row: RawDiscountRow): DiscountCode {
+  return { ...row, active: Boolean(row.active) };
+}
+
+function calculateDiscountPaise(discount: DiscountCode, subtotalPaise: number): number {
+  const raw = discount.discount_type === 'percentage'
+    ? Math.floor(subtotalPaise * discount.discount_value / 100)
+    : discount.discount_value;
+  return Math.max(0, Math.min(raw, subtotalPaise));
+}
 
 export class D1KVRepository implements Repository {
   constructor(
@@ -306,8 +319,8 @@ export class D1KVRepository implements Repository {
     const deliveryMode = input.deliveryMode ?? 'courier';
     const deliveryFeePaise = input.deliveryFeePaise ?? 0;
     await this.db
-      .prepare('INSERT INTO orders (id, user_id, status, total_paise, payment_method, cod_fee_paise, delivery_mode, delivery_fee_paise, razorpay_order_id, shipping_name, shipping_phone, shipping_alt_phone, shipping_address, fulfilment_status, cancelled_at, cancel_reason, payment_collected_at, delivered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, input.userId, 'created', input.totalPaise, paymentMethod, codFeePaise, deliveryMode, deliveryFeePaise, input.providerOrderId ?? null, input.shippingName ?? null, input.shippingPhone ?? null, input.shippingAltPhone ?? null, input.shippingAddress ?? null, 'pending', null, null, null, null, now, now)
+      .prepare('INSERT INTO orders (id, user_id, status, total_paise, payment_method, cod_fee_paise, discount_code, discount_paise, delivery_mode, delivery_fee_paise, razorpay_order_id, shipping_name, shipping_phone, shipping_alt_phone, shipping_address, fulfilment_status, cancelled_at, cancel_reason, payment_collected_at, delivered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, input.userId, 'created', input.totalPaise, paymentMethod, codFeePaise, input.discountCode ?? null, input.discountPaise ?? 0, deliveryMode, deliveryFeePaise, input.providerOrderId ?? null, input.shippingName ?? null, input.shippingPhone ?? null, input.shippingAltPhone ?? null, input.shippingAddress ?? null, 'pending', null, null, null, null, now, now)
       .run();
     const items: OrderItem[] = [];
     for (const item of input.items) {
@@ -510,5 +523,46 @@ export class D1KVRepository implements Repository {
   async getAddressCount(userId: string): Promise<number> {
     const row = await this.db.prepare('SELECT COUNT(*) as count FROM addresses WHERE user_id = ?').bind(userId).first<{ count: number }>();
     return row?.count ?? 0;
+  }
+
+  async getAllDiscounts(): Promise<DiscountCode[]> {
+    const result = await this.db.prepare('SELECT * FROM discount_codes ORDER BY created_at DESC').bind().all();
+    return (result.results ?? []).map((row) => normalizeDiscount(row as unknown as RawDiscountRow));
+  }
+
+  async createDiscount(input: DiscountInput): Promise<DiscountCode> {
+    const id = generateId();
+    const now = new Date().toISOString();
+    await this.db.prepare('INSERT INTO discount_codes (id, code, discount_type, discount_value, minimum_order_paise, max_uses, active, starts_at, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, input.code.toUpperCase(), input.discount_type, input.discount_value, input.minimum_order_paise, input.max_uses, input.active ? 1 : 0, input.starts_at, input.expires_at, now, now).run();
+    return { ...input, id, code: input.code.toUpperCase(), used_count: 0, created_at: now, updated_at: now };
+  }
+
+  async updateDiscount(input: DiscountInput): Promise<DiscountCode> {
+    const now = new Date().toISOString();
+    await this.db.prepare('UPDATE discount_codes SET code = ?, discount_type = ?, discount_value = ?, minimum_order_paise = ?, max_uses = ?, active = ?, starts_at = ?, expires_at = ?, updated_at = ? WHERE id = ?')
+      .bind(input.code.toUpperCase(), input.discount_type, input.discount_value, input.minimum_order_paise, input.max_uses, input.active ? 1 : 0, input.starts_at, input.expires_at, now, input.id).run();
+    const updated = await this.db.prepare('SELECT * FROM discount_codes WHERE id = ?').bind(input.id).first<RawDiscountRow>();
+    if (!updated) throw new Error('Discount not found');
+    return normalizeDiscount(updated);
+  }
+
+  async deleteDiscount(id: string): Promise<void> {
+    await this.db.prepare('DELETE FROM discount_codes WHERE id = ?').bind(id).run();
+  }
+
+  async getDiscountForCheckout(code: string, subtotalPaise: number, nowIso: string): Promise<{ discount: DiscountCode; discountPaise: number } | null> {
+    const row = await this.db.prepare('SELECT * FROM discount_codes WHERE code = ? COLLATE NOCASE AND active = 1 AND (starts_at IS NULL OR starts_at <= ?) AND (expires_at IS NULL OR expires_at > ?) AND (max_uses IS NULL OR used_count < max_uses)')
+      .bind(code.trim().toUpperCase(), nowIso, nowIso).first<RawDiscountRow>();
+    if (!row) return null;
+    const discount = normalizeDiscount(row);
+    if (subtotalPaise < discount.minimum_order_paise) return null;
+    return { discount, discountPaise: calculateDiscountPaise(discount, subtotalPaise) };
+  }
+
+  async claimDiscount(code: string, nowIso: string): Promise<boolean> {
+    const result = await this.db.prepare('UPDATE discount_codes SET used_count = used_count + 1, updated_at = ? WHERE code = ? COLLATE NOCASE AND active = 1 AND (starts_at IS NULL OR starts_at <= ?) AND (expires_at IS NULL OR expires_at > ?) AND (max_uses IS NULL OR used_count < max_uses)')
+      .bind(nowIso, code.trim().toUpperCase(), nowIso, nowIso).run();
+    return (result.meta?.changes ?? 0) > 0;
   }
 }

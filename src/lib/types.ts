@@ -55,7 +55,7 @@ export interface Session {
   expires_at: string;
 }
 
-export type MutateAction = 'ADD' | 'UPDATE' | 'DELETE' | 'SET_STATUS';
+export type MutateAction = 'ADD' | 'UPDATE' | 'DELETE' | 'SET_STATUS' | 'ADD_DISCOUNT' | 'UPDATE_DISCOUNT' | 'DELETE_DISCOUNT';
 
 export interface SetStatusInput {
   productId: string;
@@ -69,6 +69,7 @@ export interface MutateRequest {
   product?: ProductInput;
   productId?: string;
   setStatus?: SetStatusInput;
+  discount?: DiscountInput;
 }
 
 export interface ProductInput {
@@ -126,6 +127,34 @@ export type OrderStatus = 'created' | 'paid' | 'failed' | 'cancelled';
 export type FulfilmentStatus = 'pending' | 'shipped' | 'delivered';
 
 export type PaymentMethod = 'online' | 'cod';
+export type DiscountType = 'percentage' | 'fixed';
+
+export interface DiscountCode {
+  id: string;
+  code: string;
+  discount_type: DiscountType;
+  discount_value: number;
+  minimum_order_paise: number;
+  max_uses: number | null;
+  used_count: number;
+  active: boolean;
+  starts_at: string | null;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DiscountInput {
+  id?: string;
+  code: string;
+  discount_type: DiscountType;
+  discount_value: number;
+  minimum_order_paise: number;
+  max_uses: number | null;
+  active: boolean;
+  starts_at: string | null;
+  expires_at: string | null;
+}
 
 export type DeliveryMode = 'courier' | 'founders';
 
@@ -135,6 +164,8 @@ export interface Order {
   status: OrderStatus;
   total_paise: number;
   payment_method: PaymentMethod;
+  discount_code: string | null;
+  discount_paise: number;
   cod_fee_paise: number;
   delivery_mode: DeliveryMode;
   delivery_fee_paise: number;
@@ -174,6 +205,8 @@ export interface OrderInput {
   userId: string;
   totalPaise: number;
   paymentMethod?: PaymentMethod;
+  discountCode?: string;
+  discountPaise?: number;
   codFeePaise?: number;
   deliveryMode?: DeliveryMode;
   deliveryFeePaise?: number;

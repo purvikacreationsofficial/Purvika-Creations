@@ -12,6 +12,7 @@ import { onRequestPost as emailVerifyPost } from '../functions/api/auth/email/ve
 import { onRequestGet as accountProfileGet, onRequestPost as accountProfilePost } from '../functions/api/account/profile';
 import { onRequestGet as accountAddressesGet, onRequestPost as accountAddressesPost, onRequestDelete as accountAddressesDelete } from '../functions/api/account/addresses';
 import { onRequestGet as adminProductsGet } from '../functions/api/admin/products';
+import { onRequestGet as adminDiscountsGet } from '../functions/api/admin/discounts';
 import { onRequestGet as adminMutateGet, onRequestPost as adminMutatePost } from '../functions/api/admin/mutate';
 import { onRequestPost as adminOrderStatusPost } from '../functions/api/admin/order-status';
 import { onRequestGet as adminOrdersGet } from '../functions/api/admin/orders';
@@ -43,6 +44,7 @@ const routes: Route[] = [
   { pattern: /^\/api\/account\/profile$/, methods: { GET: accountProfileGet, POST: accountProfilePost } },
   { pattern: /^\/api\/account\/addresses$/, methods: { GET: accountAddressesGet, POST: accountAddressesPost, DELETE: accountAddressesDelete } },
   { pattern: /^\/api\/admin\/products$/, methods: { GET: adminProductsGet } },
+  { pattern: /^\/api\/admin\/discounts$/, methods: { GET: adminDiscountsGet } },
   { pattern: /^\/api\/admin\/mutate$/, methods: { GET: adminMutateGet, POST: adminMutatePost } },
   { pattern: /^\/api\/admin\/order-status$/, methods: { POST: adminOrderStatusPost } },
   { pattern: /^\/api\/admin\/orders$/, methods: { GET: adminOrdersGet } },

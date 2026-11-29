@@ -95,10 +95,11 @@ export const setStatusInputSchema = z.object({
 }).refine((data) => data.stock_status !== undefined || data.active !== undefined || data.sale_mode !== undefined, 'At least one field is required for SET_STATUS');
 
 export const mutateRequestSchema = z.object({
-  action: z.enum(['ADD', 'UPDATE', 'DELETE', 'SET_STATUS']),
+  action: z.enum(['ADD', 'UPDATE', 'DELETE', 'SET_STATUS', 'ADD_DISCOUNT', 'UPDATE_DISCOUNT', 'DELETE_DISCOUNT']),
   product: productInputSchema.optional(),
   productId: z.string().optional(),
   setStatus: setStatusInputSchema.optional(),
+  discount: discountInputSchema.optional(),
 }).superRefine((data, ctx) => {
   if ((data.action === 'ADD' || data.action === 'UPDATE') && !data.product) {
     ctx.addIssue({
@@ -128,9 +129,34 @@ export const mutateRequestSchema = z.object({
       path: ['setStatus'],
     });
   }
+  if ((data.action === 'ADD_DISCOUNT' || data.action === 'UPDATE_DISCOUNT') && !data.discount) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Discount is required for this action', path: ['discount'] });
+  }
+  if (data.action === 'DELETE_DISCOUNT' && !data.discount?.id) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Discount id is required for DELETE_DISCOUNT action', path: ['discount', 'id'] });
+  }
 });
 
 export const adminActionSchema = z.enum(['approve_admin', 'revoke_admin', 'delete_admin_user', 'request_admin']);
+
+export const discountInputSchema = z.object({
+  id: z.string().optional(),
+  code: z.string().trim().min(3, 'Code must be at least 3 characters').max(40, 'Code must be at most 40 characters').regex(/^[A-Za-z0-9_-]+$/, 'Code can only use letters, numbers, hyphens, and underscores'),
+  discount_type: z.enum(['percentage', 'fixed']),
+  discount_value: z.number().int().positive('Discount value must be positive'),
+  minimum_order_paise: z.number().int().min(0),
+  max_uses: z.number().int().positive().nullable(),
+  active: z.boolean(),
+  starts_at: z.string().nullable(),
+  expires_at: z.string().nullable(),
+}).superRefine((data, ctx) => {
+  if (data.discount_type === 'percentage' && data.discount_value > 100) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Percentage discount cannot exceed 100', path: ['discount_value'] });
+  }
+  if (data.expires_at && data.starts_at && data.expires_at <= data.starts_at) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Expiry must be after the start date', path: ['expires_at'] });
+  }
+});
 
 export const adminActionRequestSchema = z.object({
   action: adminActionSchema,

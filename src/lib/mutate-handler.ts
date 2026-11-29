@@ -1,5 +1,5 @@
 import type { Repository } from './db/repository';
-import type { User, MutateRequest, MutateResult, ProductInput, Product, SetStatusInput } from './types';
+import type { User, MutateRequest, MutateResult, ProductInput, Product, SetStatusInput, DiscountCode } from './types';
 import { mutateRequestSchema, productUpdateInputSchema } from './validation';
 import { isApprovedAdmin, isSuperadmin } from './auth/session';
 import { MIN_IMAGES, MAX_IMAGES } from './products/config';
@@ -31,8 +31,16 @@ export async function handleMutate(ctx: MutateContext, body: unknown): Promise<M
 
   try {
     let product: Product | undefined;
+    let discount: DiscountCode | undefined;
 
-    if (request.action === 'ADD' && request.product) {
+    if (request.action === 'ADD_DISCOUNT' && request.discount) {
+      discount = await repo.createDiscount(request.discount);
+    } else if (request.action === 'UPDATE_DISCOUNT' && request.discount) {
+      if (!request.discount.id) return { success: false, error: 'Discount id is required' };
+      discount = await repo.updateDiscount(request.discount);
+    } else if (request.action === 'DELETE_DISCOUNT' && request.discount?.id) {
+      await repo.deleteDiscount(request.discount.id);
+    } else if (request.action === 'ADD' && request.product) {
       product = await repo.addProduct(request.product as ProductInput);
     } else if (request.action === 'UPDATE' && request.product) {
       const existing = await repo.getProductById(request.product.id!);
@@ -93,7 +101,7 @@ export async function handleMutate(ctx: MutateContext, body: unknown): Promise<M
       console.error('KV cache rebuild failed after retry, but D1 write succeeded');
     }
 
-    return { success: true, product };
+    return { success: true, product, discount };
   } catch (err) {
     console.error('Mutation error:', err);
     return { success: false, error: err instanceof Error ? err.message : 'Internal error' };
