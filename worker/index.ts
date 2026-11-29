@@ -3,29 +3,29 @@
 // Static assets are served via the [assets] binding in wrangler.toml.
 
 import { onRequestGet as catalogGet } from '../functions/api/catalog/index';
-import { onRequestGet as authMeGet } from './api/auth/me';
-import { onRequestPost as authGooglePost } from './api/auth/google';
-import { onRequestPost as authLogoutPost } from './api/auth/logout';
-import { onRequestPost as authRequestAdminPost } from './api/auth/request-admin';
-import { onRequestPost as emailRequestPost } from './api/auth/email/request';
-import { onRequestPost as emailVerifyPost } from './api/auth/email/verify';
-import { onRequestGet as accountProfileGet, onRequestPost as accountProfilePost } from './api/account/profile';
-import { onRequestGet as accountAddressesGet, onRequestPost as accountAddressesPost, onRequestDelete as accountAddressesDelete } from './api/account/addresses';
-import { onRequestGet as adminProductsGet } from './api/admin/products';
-import { onRequestGet as adminMutateGet, onRequestPost as adminMutatePost } from './api/admin/mutate';
-import { onRequestPost as adminOrderStatusPost } from './api/admin/order-status';
-import { onRequestGet as adminOrdersGet } from './api/admin/orders';
-import { onRequestGet as adminPreordersGet } from './api/admin/preorders';
-import { onRequestGet as adminUsersGet } from './api/admin/users';
-import { onRequestPost as checkoutCreateOrderPost } from './api/checkout/create-order';
-import { onRequestGet as ordersMineGet } from './api/orders/mine';
-import { onRequestPost as ordersCancelPost } from './api/orders/cancel';
-import { onRequestPost as ordersUpdateShippingPost } from './api/orders/update-shipping';
-import { onRequestGet as preordersMineGet } from './api/preorders/mine';
-import { onRequestPost as preordersRegisterPost } from './api/preorders/register';
-import { onRequestPost as preordersCancelPost } from './api/preorders/cancel';
+import { onRequestGet as authMeGet } from '../functions/api/auth/me';
+import { onRequestPost as authGooglePost } from '../functions/api/auth/google';
+import { onRequestPost as authLogoutPost } from '../functions/api/auth/logout';
+import { onRequestPost as authRequestAdminPost } from '../functions/api/auth/request-admin';
+import { onRequestPost as emailRequestPost } from '../functions/api/auth/email/request';
+import { onRequestPost as emailVerifyPost } from '../functions/api/auth/email/verify';
+import { onRequestGet as accountProfileGet, onRequestPost as accountProfilePost } from '../functions/api/account/profile';
+import { onRequestGet as accountAddressesGet, onRequestPost as accountAddressesPost, onRequestDelete as accountAddressesDelete } from '../functions/api/account/addresses';
+import { onRequestGet as adminProductsGet } from '../functions/api/admin/products';
+import { onRequestGet as adminMutateGet, onRequestPost as adminMutatePost } from '../functions/api/admin/mutate';
+import { onRequestPost as adminOrderStatusPost } from '../functions/api/admin/order-status';
+import { onRequestGet as adminOrdersGet } from '../functions/api/admin/orders';
+import { onRequestGet as adminPreordersGet } from '../functions/api/admin/preorders';
+import { onRequestGet as adminUsersGet } from '../functions/api/admin/users';
+import { onRequestPost as checkoutCreateOrderPost } from '../functions/api/checkout/create-order';
+import { onRequestGet as ordersMineGet } from '../functions/api/orders/mine';
+import { onRequestPost as ordersCancelPost } from '../functions/api/orders/cancel';
+import { onRequestPost as ordersUpdateShippingPost } from '../functions/api/orders/update-shipping';
+import { onRequestGet as preordersMineGet } from '../functions/api/preorders/mine';
+import { onRequestPost as preordersRegisterPost } from '../functions/api/preorders/register';
+import { onRequestPost as preordersCancelPost } from '../functions/api/preorders/cancel';
 
-type Handler = (ctx: { request: Request; env: Record<string, unknown>; ctx: ExecutionContext }) => Promise<Response> | Response;
+type Handler = PagesFunction<any>;
 
 interface Route {
   pattern: RegExp;
@@ -76,7 +76,7 @@ export default {
           const handler = route.methods[method];
           if (!handler) return jsonError(405, 'method_not_allowed');
           try {
-            return await handler({ request, env, ctx });
+            return await handler({ request, env, ...ctx, next: async () => jsonError(404, 'not_found'), params: {} });
           } catch (err) {
             console.error(`API error ${method} ${path}:`, err);
             return jsonError(500, 'server_error');

@@ -9,12 +9,14 @@ interface CloudflareEnv {
   CATALOG_KV?: unknown;
 }
 
-function hasD1Bindings(env: CloudflareEnv): boolean {
-  return !!(env.D1_DATABASE && env.CATALOG_KV);
+function hasD1Bindings(env: unknown): env is CloudflareEnv {
+  if (!env || typeof env !== 'object') return false;
+  const bindings = env as CloudflareEnv;
+  return !!(bindings.D1_DATABASE && bindings.CATALOG_KV);
 }
 
-export function getRepository(env?: CloudflareEnv): Repository {
-  if (env && hasD1Bindings(env)) {
+export function getRepository(env?: unknown): Repository {
+  if (hasD1Bindings(env)) {
     return new D1KVRepository(env.D1_DATABASE as never, env.CATALOG_KV as never);
   }
   if (!import.meta.env?.DEV) {
