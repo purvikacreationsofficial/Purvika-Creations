@@ -12,10 +12,10 @@ export function Footer() {
           </div>
           <div className="flex flex-col items-center gap-3 sm:items-end">
             <div className="flex items-center gap-3">
-              <a href="https://wa.me/8747955704" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="text-text-muted transition-colors hover:text-flame-300">
+              <a href="https://wa.me/918296876926" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="text-text-muted transition-colors hover:text-flame-300">
                 <MessageCircle className="h-5 w-5" />
               </a>
-              <a href="https://www.instagram.com/keennode" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-text-muted transition-colors hover:text-flame-300">
+              <a href="https://www.instagram.com/purvika_creations" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-text-muted transition-colors hover:text-flame-300">
                 <Instagram className="h-5 w-5" />
               </a>
               <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-text-muted transition-colors hover:text-flame-300">
