@@ -54,12 +54,12 @@ export function Header({ isAdmin = false, user = null }: HeaderProps) {
     );
 
   return (
-    <header className="sticky top-0 z-40 bg-ink-page/95 backdrop-blur border-b border-ink-border">
+    <header className="sticky top-0 z-40 border-b border-ink-border bg-ink-page/95 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 text-text">
-            <Logo height={30} tone="light" />
+            <Logo height={38} />
           </Link>
 
           {/* Desktop nav */}

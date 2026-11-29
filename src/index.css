@@ -4,47 +4,52 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
-    background: #0F1B30;
+    background: #FAF3E8;
   }
 
   body {
     min-width: 320px;
-    background: #0F1B30;
-    color: #E8D5B7;
-    background-image: radial-gradient(circle at 50% -10%, rgba(232, 213, 183, 0.12), transparent 34rem);
+    background: #FAF3E8;
+    color: #102447;
+    background-image: radial-gradient(circle at 50% -10%, rgba(255, 253, 248, 0.9), transparent 34rem);
   }
 
   input,
   select,
   textarea {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   ::selection {
-    background: #E8D5B7;
-    color: #1B2A4A;
+    background: #1B3768;
+    color: #FFFDF8;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-flame-500 text-[#1B2A4A] shadow-[0_5px_0_#C0AB85,0_10px_24px_rgba(232,213,183,0.2)] hover:bg-flame-400 active:translate-y-1 active:shadow-[0_1px_0_#C0AB85,0_4px_12px_rgba(232,213,183,0.18)];
+    @apply bg-navy-500 text-white shadow-[0_5px_0_#102447,0_10px_24px_rgba(16,36,71,0.16)] hover:bg-navy-600 active:translate-y-1 active:shadow-[0_1px_0_#102447,0_4px_12px_rgba(16,36,71,0.12)];
   }
 }
 
 @layer utilities {
   .surface-raised {
-    @apply bg-ink-raised border border-ink-border rounded-2xl;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
+    @apply rounded-2xl border border-ink-border bg-ink-raised;
+    box-shadow: 0 1px 2px rgba(16, 36, 71, 0.06), 0 8px 24px rgba(16, 36, 71, 0.08);
   }
 
   .surface-card {
-    @apply bg-ink-raised border border-ink-border rounded-2xl;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
+    @apply rounded-2xl border border-ink-border bg-ink-raised;
+    box-shadow: 0 2px 4px rgba(16, 36, 71, 0.05), 0 12px 32px rgba(16, 36, 71, 0.08);
+    transition: transform 220ms ease, box-shadow 220ms ease;
+  }
+
+  .surface-card:hover {
+    box-shadow: 0 8px 16px rgba(16, 36, 71, 0.08), 0 18px 36px rgba(16, 36, 71, 0.1);
   }
 
   .tilt-card {
@@ -53,22 +58,14 @@
   }
 
   .tilt-glow {
-    background: radial-gradient(
-      320px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-      rgba(232, 213, 183, 0.18),
-      transparent 60%
-    );
-  }
-
-  .glow-flame {
-    box-shadow: 0 0 0 1px rgba(232, 213, 183, 0.15), 0 8px 30px rgba(232, 213, 183, 0.18);
+    background: radial-gradient(320px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(27, 55, 104, 0.1), transparent 60%);
   }
 
   .custom-print-notice {
     position: relative;
     z-index: 20;
     overflow: hidden;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 1px 0 rgba(16, 36, 71, 0.06);
   }
 
   .custom-print-track {
@@ -77,184 +74,26 @@
   }
 
   @keyframes custom-print-scroll {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  .hero-parallax {
-    will-change: transform;
-    animation: hero-rise 0.7s ease-out both;
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 
   @keyframes hero-rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .fade-up {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fade-up 0.6s ease-out forwards;
-  }
-
-  @keyframes fade-up {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-parallax,
-    .fade-up {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
-    .tilt-card {
-      transform: none;
-    }
-  }
-
-  /* Scroll progress bar */
-  .scroll-progress {
-    position: fixed;
-    top: 64px;
-    left: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #E8D5B7, #DBC4A0);
-    z-index: 50;
-    transform-origin: left;
-    transform: scaleX(var(--scroll-p, 0));
-    will-change: transform;
-  }
-
-  /* Reveal on scroll */
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out, box-shadow 0.6s ease-out;
-    transition-delay: calc(var(--delay, 0) * 1ms);
-    will-change: opacity, transform;
-  }
-  .reveal.reveal-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* Sticky stacked story cards */
-  .story-stack {
-    position: sticky;
-    top: 80px;
-  }
-  .story-stack-item {
-    transform: scale(calc(1 - var(--p, 0) * 0.05));
-    opacity: calc(1 - var(--p, 0) * 0.3);
-  }
-
-  /* Timeline */
-  .timeline-line {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: #36363c;
-    transform: translateX(-50%);
-  }
-  .timeline-fill {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 3px;
-    background: linear-gradient(180deg, #E8D5B7, #DBC4A0);
-    transform: translateX(-50%);
-    height: calc(var(--p, 0) * 100%);
-  }
-  .timeline-item {
-    opacity: 0.4;
-    transition: opacity 0.4s ease-out;
-  }
-  .timeline-item.is-active {
-    opacity: 1;
-  }
-
-  /* Parallax layers */
-  .parallax-layer {
-    will-change: transform;
-    transform: translateY(calc(var(--sy, 0) * var(--speed, 0) * 1px));
-  }
-
-  /* Hero word outline */
-  .hero-word {
-    font-size: clamp(4rem, 16vw, 14rem);
-    font-weight: 900;
-    letter-spacing: -0.05em;
-    color: transparent;
-    -webkit-text-stroke: 2px rgba(232, 213, 183, 0.08);
-    user-select: none;
-    pointer-events: none;
-  }
-
-  /* Animated chevron */
-  .chevron-bounce {
-    animation: chevron-bounce 1.8s ease-in-out infinite;
-  }
-  @keyframes chevron-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(8px); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+    .tilt-card,
     .custom-print-track {
       animation: none;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .custom-print-track > span[aria-hidden='true'] {
-      display: none;
-    }
-
-    .scroll-progress,
-    .reveal,
-    .story-stack-item,
-    .timeline-fill,
-    .parallax-layer,
-    .chevron-bounce {
-      animation: none;
-      transition: none;
-      transform: none;
-      opacity: 1;
-    }
-    .reveal {
-      opacity: 1;
       transform: none;
     }
   }
 }
 
 @media print {
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .packing-slip {
-    background: #fff !important;
-    color: #000 !important;
-    box-shadow: none !important;
-  }
+  body { background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
+  .packing-slip { background: #fff !important; color: #000 !important; box-shadow: none !important; }
 }

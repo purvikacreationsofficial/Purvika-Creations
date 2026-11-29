@@ -233,7 +233,7 @@ export default function App() {
           <Route path="/my-orders" element={<MyOrdersRoute />} />
           <Route path="/account" element={<AccountRoute />} />
           <Route path="/product/:id" element={<ProductRoute />} />
-          <Route path="/:type(privacy|terms|refunds|brand)" element={<LegalPage />} />
+          <Route path="/:type(privacy|terms|refunds)" element={<LegalPage />} />
           <Route path="/admlogin" element={<AdminCatalogRoute />} />
           <Route path="/admlogin/users" element={<AdminUsersRoute />} />
           <Route path="/admlogin/orders" element={<AdminOrdersRoute />} />

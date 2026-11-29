@@ -55,7 +55,7 @@ export function ProductCard({ product }: { product: Product }) {
             {preorder ? (
               <Link
                 to={`/product/${product.id}`}
-                className="rounded-lg bg-flame-500 px-3 py-2 text-xs font-medium text-[#141416] shadow-[0_3px_0_#c63d06] transition-all hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]"
+                className="rounded-lg bg-flame-500 px-3 py-2 text-xs font-medium text-white shadow-[0_3px_0_#c63d06] transition-all hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]"
               >
                 {product.saleMode === 'preorder' ? 'Register for free' : 'Closed'}
               </Link>
@@ -66,7 +66,7 @@ export function ProductCard({ product }: { product: Product }) {
                   'rounded-lg px-3 py-2 text-xs font-medium transition-all',
                   product.variants.every((v) => !v.in_stock)
                     ? 'cursor-not-allowed bg-ink-surface text-text-muted'
-                    : 'bg-flame-500 text-[#141416] shadow-[0_3px_0_#c63d06] hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]',
+                    : 'bg-flame-500 text-white shadow-[0_3px_0_#c63d06] hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]',
                 )}
               >
                 {product.variants.every((v) => !v.in_stock) ? 'Sold out' : 'Choose size'}
@@ -78,7 +78,7 @@ export function ProductCard({ product }: { product: Product }) {
                 className={classNames(
                   'rounded-lg px-3 py-2 text-xs font-medium transition-all',
                   inStock
-                    ? 'bg-flame-500 text-[#141416] shadow-[0_3px_0_#c63d06] hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]'
+                    ? 'bg-flame-500 text-white shadow-[0_3px_0_#c63d06] hover:bg-flame-400 active:translate-y-0.5 active:shadow-[0_1px_0_#c63d06]'
                     : 'cursor-not-allowed bg-ink-surface text-text-muted',
                 )}
               >

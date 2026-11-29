@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <div className="flex items-center">
-            <Logo height={28} tone="light" />
+            <Logo height={36} />
           </div>
           <div className="flex flex-col items-center gap-3 sm:items-end">
             <div className="flex items-center gap-3">
@@ -23,13 +23,12 @@ export function Footer() {
               </a>
             </div>
             <nav className="flex gap-4 text-xs text-text-muted">
-              <Link to="/brand" className="hover:text-flame-300 hover:underline">About</Link>
               <Link to="/privacy" className="hover:text-flame-300 hover:underline">Privacy Policy</Link>
               <Link to="/terms" className="hover:text-flame-300 hover:underline">Terms</Link>
               <Link to="/refunds" className="hover:text-flame-300 hover:underline">Replacement Policy</Link>
             </nav>
             <p className="text-xs text-text-muted">
-              &copy; {new Date().getFullYear()} Keen Node. All rights reserved.
+              &copy; {new Date().getFullYear()} Purvika Creations. All rights reserved.
             </p>
           </div>
         </div>

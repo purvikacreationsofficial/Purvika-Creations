@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { RETURN_WINDOW_DAYS, HISTORY, EXCELLENCE } from '@/lib/brand';
+import { RETURN_WINDOW_DAYS } from '@/lib/brand';
 
-type LegalPageType = 'privacy' | 'terms' | 'refunds' | 'brand';
+type LegalPageType = 'privacy' | 'terms' | 'refunds';
 
 interface LegalSection {
   heading: string;
@@ -18,10 +18,10 @@ interface LegalDocument {
 
 const LAST_UPDATED = 'November 2026';
 
-const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
+const documents: Record<LegalPageType, LegalDocument> = {
   privacy: {
     title: 'Privacy Policy',
-    intro: 'This policy explains what information Keen Node collects when you shop with us, how we use it, and the choices you have.',
+    intro: 'This policy explains what information Purvika Creations collects when you shop with us, how we use it, and the choices you have.',
     sections: [
       {
         heading: 'Information we collect',
@@ -40,7 +40,7 @@ const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
       {
         heading: 'Payments',
         paragraphs: [
-          'Online payments are handled by our payment provider. Keen Node does not store your full card details.',
+          'Online payments are handled by our payment provider. Purvika Creations does not store your full card details.',
         ],
       },
       {
@@ -54,7 +54,7 @@ const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
   },
   terms: {
     title: 'Terms of Service',
-    intro: 'By using the Keen Node website and placing an order, you agree to the terms below. Please read them carefully.',
+    intro: 'By using the Purvika Creations website and placing an order, you agree to the terms below. Please read them carefully.',
     sections: [
       {
         heading: 'Using the site',
@@ -84,7 +84,7 @@ const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
       {
         heading: 'Intellectual property',
         paragraphs: [
-          'The Keen Node name, logo, product designs, and site content belong to Keen Node. You may not copy or reuse them without written permission.',
+          'The Purvika Creations name, logo, product designs, and site content belong to Purvika Creations. You may not copy or reuse them without written permission.',
         ],
       },
       {
@@ -97,7 +97,7 @@ const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
   },
   refunds: {
     title: 'Replacement Policy',
-    intro: 'If your Keen Node piece arrives with a manufacturing defect, we will replace it. This page explains what is covered and how to ask for a replacement.',
+    intro: 'If your Purvika Creations piece arrives with a manufacturing defect, we will replace it. This page explains what is covered and how to ask for a replacement.',
     sections: [
       {
         heading: 'Replacement window',
@@ -128,13 +128,6 @@ const documents: Record<Exclude<LegalPageType, 'brand'>, LegalDocument> = {
   },
 };
 
-const brandContent = {
-  title: 'About Keen Node',
-  intro: 'Premium streetwear built for the heavyweight era.',
-  history: HISTORY,
-  excellence: EXCELLENCE,
-};
-
 function LegalDocumentView({ doc }: { doc: LegalDocument }) {
   return (
     <article className="rounded-2xl border border-ink-border bg-ink-surface p-6 shadow-sm sm:p-10">
@@ -156,44 +149,17 @@ function LegalDocumentView({ doc }: { doc: LegalDocument }) {
   );
 }
 
-function BrandView() {
-  return (
-    <article className="space-y-10">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">{brandContent.title}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-text-muted">{brandContent.intro}</p>
-      </header>
-      <section className="space-y-6">
-        {brandContent.history.map((item) => (
-          <div key={item.title} className="rounded-2xl border border-ink-border bg-ink-surface p-6">
-            <h2 className="text-base font-semibold text-text">{item.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-muted">{item.text}</p>
-          </div>
-        ))}
-      </section>
-      <section className="grid gap-4 sm:grid-cols-3">
-        {brandContent.excellence.map((item) => (
-          <div key={item.title} className="rounded-2xl border border-ink-border bg-ink-surface p-6">
-            <h3 className="text-sm font-semibold text-text">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-text-muted">{item.text}</p>
-          </div>
-        ))}
-      </section>
-    </article>
-  );
-}
-
 export function LegalPage() {
   const { type } = useParams<{ type: LegalPageType }>();
-  const pageType: LegalPageType = type === 'terms' || type === 'refunds' || type === 'brand' ? type : 'privacy';
+  const pageType: LegalPageType = type === 'terms' || type === 'refunds' ? type : 'privacy';
 
   return (
     <div className="flex min-h-screen flex-col bg-ink-page">
       <Header />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        {pageType === 'brand' ? <BrandView /> : <LegalDocumentView doc={documents[pageType]} />}
+        <LegalDocumentView doc={documents[pageType]} />
         <Link to="/" className="mt-8 inline-flex text-sm font-medium text-flame-300 transition-colors hover:text-flame-400 hover:underline">
-          Back to Keen Node
+          Back to Purvika Creations
         </Link>
       </main>
       <Footer />

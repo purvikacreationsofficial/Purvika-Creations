@@ -10,9 +10,9 @@ interface AdminLayoutProps {
 }
 
 const tabs = [
-  { path: '/admlogin', label: 'Catalog', icon: Package },
+  { path: '/admlogin', label: 'Catalog', icon: Package, superadminOnly: false },
   { path: '/admlogin/users', label: 'Authorization', icon: Users, superadminOnly: true },
-  { path: '/admlogin/orders', label: 'Orders', icon: ShoppingBag },
+  { path: '/admlogin/orders', label: 'Orders', icon: ShoppingBag, superadminOnly: false },
 ] as const;
 
 export function AdminLayout({ children, currentUser }: AdminLayoutProps) {
