@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Package, Users, LogOut, LayoutGrid, ShoppingBag } from 'lucide-react';
+import { Package, Users, LogOut, LayoutGrid, ShoppingBag, TicketPercent } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { classNames } from '@/lib/utils';
 import type { User } from '@/lib/types';
@@ -13,6 +13,7 @@ const tabs = [
   { path: '/admlogin', label: 'Catalog', icon: Package, superadminOnly: false },
   { path: '/admlogin/users', label: 'Authorization', icon: Users, superadminOnly: true },
   { path: '/admlogin/orders', label: 'Orders', icon: ShoppingBag, superadminOnly: false },
+  { path: '/admlogin/discounts', label: 'Discounts', icon: TicketPercent, superadminOnly: true },
 ] as const;
 
 export function AdminLayout({ children, currentUser }: AdminLayoutProps) {

@@ -76,6 +76,8 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('online');
   const [orderResult, setOrderResult] = useState<CreateOrderResponse | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'processing' | 'paid' | 'failed' | 'submitted'>('idle');
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountError, setDiscountError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -160,12 +162,14 @@ export function CheckoutPage() {
     if (!validateForm()) return;
     setLoading(true);
     setError(null);
+    setDiscountError(null);
     setOutOfStockProduct(null);
     try {
       const body = {
         items: cartItems.map((i) => ({ productId: i.productId, quantity: i.quantity, variantId: i.variantId })),
         shipping: form,
         paymentMethod: effectivePaymentMethod,
+        discountCode: discountCode.trim() || undefined,
       };
       const result = await apiPost('/api/checkout/create-order', body) as CreateOrderResponse;
       setOrderResult(result);
@@ -177,7 +181,9 @@ export function CheckoutPage() {
       if (err instanceof ApiError) {
         const message = mapCheckoutError(err.status, err.code);
         setError(message);
-        if (err.status === 409 && err.code === 'out_of_stock') {
+        if (err.code === 'invalid_discount_code' || err.code === 'discount_unavailable') {
+          setDiscountError(err.code === 'discount_unavailable' ? 'This code has just reached its usage limit.' : 'This code is invalid, expired, or does not meet the minimum order value.');
+        } else if (err.status === 409 && err.code === 'out_of_stock') {
           setOutOfStockProduct('An item in your cart is no longer available.');
         } else if (err.code === 'variant_required' || err.code === 'unknown_variant' || err.code === 'variant_out_of_stock') {
           setOutOfStockProduct('Please choose a valid size for all items in your cart.');
@@ -188,7 +194,7 @@ export function CheckoutPage() {
     } finally {
       setLoading(false);
     }
-  }, [cartItems, form, effectivePaymentMethod, clear]);
+  }, [cartItems, form, effectivePaymentMethod, discountCode, clear]);
 
   const openRazorpay = useCallback(async () => {
     if (!orderResult || isCodResponse(orderResult) || !orderResult.keyId || !window.Razorpay) return;
@@ -354,6 +360,12 @@ export function CheckoutPage() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-700">Subtotal</span>
                   <span className="font-medium text-gray-900">{formatINR(subtotalPaise)}</span>
+                </div>
+                <div className="mt-3 border-t border-gray-100 pt-3">
+                  <label className="block text-xs font-medium text-gray-600">Discount code (optional)</label>
+                  <input value={discountCode} onChange={(e) => setDiscountCode(e.target.value.toUpperCase())} placeholder="Enter your code" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                  <p className="mt-1 text-xs text-gray-500">The discount is verified and applied when you place the order.</p>
+                  {discountError && <p className="mt-1 text-xs font-medium text-red-600">{discountError}</p>}
                 </div>
                 {effectivePaymentMethod === 'cod' && (
                   <div className="flex items-center justify-between text-sm">

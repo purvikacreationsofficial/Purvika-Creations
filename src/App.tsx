@@ -10,6 +10,7 @@ import { MyOrdersPage } from '@/routes/MyOrdersPage';
 import { AdminCatalogPage } from '@/routes/AdminCatalogPage';
 import { AdminUsersPage } from '@/routes/AdminUsersPage';
 import { AdminOrdersPage } from '@/routes/AdminOrdersPage';
+import { AdminDiscountsPage } from '@/routes/AdminDiscountsPage';
 import { AccountPage } from '@/routes/AccountPage';
 import { ProductPage } from '@/routes/ProductPage';
 import { LegalPage } from '@/routes/LegalPage';
@@ -202,6 +203,20 @@ function AdminUsersRoute() {
   );
 }
 
+function AdminDiscountsRoute() {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    apiFetch('/api/auth/me')
+      .then((d) => setCurrentUser((d as { user: User | null }).user))
+      .catch(() => setCurrentUser(null));
+  }, []);
+
+  if (!currentUser) return null;
+  if (currentUser.role !== 'superadmin') return <Navigate to="/admlogin" replace />;
+  return <AdminGuard><AdminDiscountsPage currentUser={currentUser} /></AdminGuard>;
+}
+
 function AdminOrdersRoute() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
@@ -237,6 +252,7 @@ export default function App() {
           <Route path="/admlogin" element={<AdminCatalogRoute />} />
           <Route path="/admlogin/users" element={<AdminUsersRoute />} />
           <Route path="/admlogin/orders" element={<AdminOrdersRoute />} />
+          <Route path="/admlogin/discounts" element={<AdminDiscountsRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

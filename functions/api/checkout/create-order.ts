@@ -157,7 +157,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       if (!isCodAvailable(itemTotalPaise, codEnabled)) {
         return sendJson(409, { error: 'cod_not_available' });
       }
-      const totalPaise = itemTotalPaise + deliveryFeePaise + COD_FEE_PAISE;
+      const totalPaise = discountedItemTotalPaise + deliveryFeePaise + COD_FEE_PAISE;
+      if (discountCode && !(await repo.claimDiscount(discountCode, nowIso))) {
+        return sendJson(409, { error: 'discount_unavailable' });
+      }
       const order = await repo.createOrder({
         userId: user.id,
         totalPaise,
@@ -231,6 +234,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       keyId,
       deliveryMode,
       deliveryFeePaise,
+      discountPaise,
     });
   } catch (err) {
     console.error('checkout/create-order failed:', err);
