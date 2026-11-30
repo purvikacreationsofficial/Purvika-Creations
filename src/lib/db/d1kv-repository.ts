@@ -322,7 +322,7 @@ export class D1KVRepository implements Repository {
     const deliveryMode = input.deliveryMode ?? 'courier';
     const deliveryFeePaise = input.deliveryFeePaise ?? 0;
     await this.db
-      .prepare('INSERT INTO orders (id, user_id, status, total_paise, payment_method, cod_fee_paise, discount_code, discount_paise, delivery_mode, delivery_fee_paise, razorpay_order_id, shipping_name, shipping_phone, shipping_alt_phone, shipping_address, fulfilment_status, cancelled_at, cancel_reason, payment_collected_at, delivered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .prepare('INSERT INTO orders (id, user_id, status, total_paise, payment_method, cod_fee_paise, discount_code, discount_paise, delivery_mode, delivery_fee_paise, razorpay_order_id, shipping_name, shipping_phone, shipping_alt_phone, shipping_address, fulfilment_status, cancelled_at, cancel_reason, payment_collected_at, delivered_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(id, input.userId, 'created', input.totalPaise, paymentMethod, codFeePaise, input.discountCode ?? null, input.discountPaise ?? 0, deliveryMode, deliveryFeePaise, input.providerOrderId ?? null, input.shippingName ?? null, input.shippingPhone ?? null, input.shippingAltPhone ?? null, input.shippingAddress ?? null, 'pending', null, null, null, null, now, now)
       .run();
     const items: OrderItem[] = [];
