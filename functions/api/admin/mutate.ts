@@ -69,7 +69,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
     const body = await context.request.json();
 
-    if (body.action === 'ADD' || body.action === 'UPDATE' || body.action === 'DELETE' || body.action === 'SET_STATUS') {
+    if (['ADD', 'UPDATE', 'DELETE', 'SET_STATUS', 'ADD_DISCOUNT', 'UPDATE_DISCOUNT', 'DELETE_DISCOUNT'].includes(body.action)) {
       const result = await handleMutate({ repo, user }, body);
       return new Response(JSON.stringify(result), {
         status: result.success ? 200 : 400,
