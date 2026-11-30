@@ -231,7 +231,7 @@ async function handleApiRoute(req: IncomingMessage, res: ServerResponse): Promis
   // POST /api/admin/mutate
   if (url === '/api/admin/mutate' && method === 'POST') {
     const body = JSON.parse(await readBody());
-    if (body.action && (body.action === 'ADD' || body.action === 'UPDATE' || body.action === 'DELETE' || body.action === 'SET_STATUS')) {
+    if (body.action && ['ADD', 'UPDATE', 'DELETE', 'SET_STATUS', 'ADD_DISCOUNT', 'UPDATE_DISCOUNT', 'DELETE_DISCOUNT'].includes(body.action)) {
       const result = await m.handleMutate({ repo, user }, body);
       sendJson(result.success ? 200 : 400, result);
       return true;
