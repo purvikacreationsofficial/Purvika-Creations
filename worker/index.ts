@@ -19,6 +19,7 @@ import { onRequestGet as adminOrdersGet } from '../functions/api/admin/orders';
 import { onRequestGet as adminPreordersGet } from '../functions/api/admin/preorders';
 import { onRequestGet as adminUsersGet } from '../functions/api/admin/users';
 import { onRequestPost as checkoutCreateOrderPost } from '../functions/api/checkout/create-order';
+import { onRequestPost as checkoutPreviewPost } from '../functions/api/checkout/preview';
 import { onRequestGet as ordersMineGet } from '../functions/api/orders/mine';
 import { onRequestPost as ordersCancelPost } from '../functions/api/orders/cancel';
 import { onRequestPost as ordersUpdateShippingPost } from '../functions/api/orders/update-shipping';
@@ -51,6 +52,7 @@ const routes: Route[] = [
   { pattern: /^\/api\/admin\/preorders$/, methods: { GET: adminPreordersGet } },
   { pattern: /^\/api\/admin\/users$/, methods: { GET: adminUsersGet } },
   { pattern: /^\/api\/checkout\/create-order$/, methods: { POST: checkoutCreateOrderPost } },
+  { pattern: /^\/api\/checkout\/preview$/, methods: { POST: checkoutPreviewPost } },
   { pattern: /^\/api\/orders\/mine$/, methods: { GET: ordersMineGet } },
   { pattern: /^\/api\/orders\/cancel$/, methods: { POST: ordersCancelPost } },
   { pattern: /^\/api\/orders\/update-shipping$/, methods: { POST: ordersUpdateShippingPost } },
