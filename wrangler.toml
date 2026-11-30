@@ -16,9 +16,12 @@ binding = "D1_DATABASE"
 database_name = "abc-store-db"
 database_id = "6d60c32c-3978-4e79-bfb9-37937075a6c2"
 
-[[kv_namespaces]]
-binding = "CATALOG_KV"
-id = "a17cf5ea668d4181b68d61cdc18b9a3a"
+# KV namespace for catalog cache (optional — app works with D1 alone)
+# Uncomment and set a valid namespace id after creating one:
+#   npx wrangler kv namespace create CATALOG_KV
+# [[kv_namespaces]]
+# binding = "CATALOG_KV"
+# id = "your-kv-namespace-id"
 # Environment variables (set via dashboard or wrangler secret)
 # SUPERADMIN_EMAIL — email of the first superadmin
 # GOOGLE_CLIENT_ID — Google OAuth client ID for ID token verification

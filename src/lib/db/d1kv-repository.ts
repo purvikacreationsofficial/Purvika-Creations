@@ -83,19 +83,21 @@ function calculateDiscountPaise(discount: DiscountCode, subtotalPaise: number): 
 export class D1KVRepository implements Repository {
   constructor(
     private db: D1Database,
-    private kv: KVNamespace,
+    private kv: KVNamespace | null,
   ) {}
 
   async getCatalog(): Promise<CatalogData> {
-    try {
-      const raw = await this.kv.get(KV_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as RawProductRow[];
-        const products = normalizeProducts(parsed);
-        return { products, source: 'kv' };
+    if (this.kv) {
+      try {
+        const raw = await this.kv.get(KV_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as RawProductRow[];
+          const products = normalizeProducts(parsed);
+          return { products, source: 'kv' };
+        }
+      } catch {
+        // fall through to D1
       }
-    } catch {
-      // fall through to D1
     }
     const result = await this.db
       .prepare('SELECT * FROM products WHERE active = 1 ORDER BY created_at DESC')
@@ -288,6 +290,7 @@ export class D1KVRepository implements Repository {
   }
 
   async rebuildKVCache(): Promise<void> {
+    if (!this.kv) return;
     const result = await this.db
       .prepare('SELECT * FROM products WHERE active = 1 ORDER BY created_at DESC')
       .bind()
