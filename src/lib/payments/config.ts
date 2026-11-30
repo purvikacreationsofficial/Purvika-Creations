@@ -27,6 +27,10 @@ export function mapCheckoutError(status: number, code: string | undefined): stri
   if (status === 409 && code === 'variant_out_of_stock') return 'One of the selected sizes is out of stock';
   if (status === 409) return 'Some items are no longer available';
   if (status === 503 && code === 'payments_not_configured') return 'Online payments are coming soon';
+  if (status === 400 && code === 'unknown_product') return 'An item in your cart is no longer in our catalog. Please remove it and add it again';
+  if (status === 400 && code === 'inactive_product') return 'An item in your cart is no longer available';
+  if (status === 400 && code === 'invalid_discount_code') return 'This discount code is invalid, expired, or does not meet the minimum order value';
+  if (status === 400 && code === 'validation_failed') return 'Please check your name, phone number and address and try again';
   if (status === 400) return 'Please check the details you entered and try again';
   return 'Something went wrong, please try again';
 }
