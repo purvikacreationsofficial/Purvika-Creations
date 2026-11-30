@@ -13,8 +13,8 @@ VITE_GOOGLE_CLIENT_ID = "584035387493-tg40iggdrqb3hsu6n5j1v43q717g5pmq.apps.goog
 
 [[d1_databases]]
 binding = "D1_DATABASE"
-database_name = "abc-store-db"
-database_id = "6d60c32c-3978-4e79-bfb9-37937075a6c2"
+database_name = "purvika-creations"
+database_id = "d3d6c1ea-032a-4873-a1f2-00304058b3da"
 
 # KV namespace for catalog cache (optional — app works with D1 alone)
 # Uncomment and set a valid namespace id after creating one:
