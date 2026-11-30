@@ -245,6 +245,56 @@ async function handleApiRoute(req: IncomingMessage, res: ServerResponse): Promis
     return true;
   }
 
+  // POST /api/checkout/preview
+  if (url === '/api/checkout/preview' && method === 'POST') {
+    if (!user) {
+      sendJson(401, { error: 'not_authenticated' });
+      return true;
+    }
+    try {
+      const body = JSON.parse(await readBody()) as { items?: { productId: string; quantity: number }[]; discountCode?: string; paymentMethod?: string };
+      const items = body.items ?? [];
+      if (!items.length) {
+        sendJson(400, { error: 'validation_failed' });
+        return true;
+      }
+      const { getDeliveryFeePaise } = await import('@/lib/delivery/config');
+      const { COD_FEE_PAISE, isCodAvailable } = await import('@/lib/payments/config');
+      const { computeOrderTotals } = await import('@/lib/pricing');
+      let itemTotalPaise = 0;
+      for (const item of items) {
+        const product = await repo.getProductById(item.productId);
+        if (!product) {
+          sendJson(400, { error: 'unknown_product', productId: item.productId });
+          return true;
+        }
+        if (!product.active) {
+          sendJson(400, { error: 'inactive_product', productId: item.productId });
+          return true;
+        }
+        itemTotalPaise += product.price_paise * item.quantity;
+      }
+      let discountPaise = 0;
+      let appliedCode: string | null = null;
+      if (body.discountCode?.trim()) {
+        const result = await repo.getDiscountForCheckout(body.discountCode, itemTotalPaise, new Date().toISOString());
+        if (!result) {
+          sendJson(400, { error: 'invalid_discount_code' });
+          return true;
+        }
+        discountPaise = result.discountPaise;
+        appliedCode = result.discount.code;
+      }
+      const codFeePaise = body.paymentMethod === 'cod' && isCodAvailable(itemTotalPaise, true) ? COD_FEE_PAISE : 0;
+      const totals = computeOrderTotals({ itemTotalPaise, discountPaise, deliveryFeePaise: getDeliveryFeePaise('courier'), codFeePaise });
+      sendJson(200, { ...totals, discountCode: appliedCode });
+    } catch (err) {
+      console.error('mock checkout/preview failed:', err);
+      sendJson(500, { error: 'preview_failed' });
+    }
+    return true;
+  }
+
   // POST /api/checkout/create-order
   if (url === '/api/checkout/create-order' && method === 'POST') {
     if (!user) {
