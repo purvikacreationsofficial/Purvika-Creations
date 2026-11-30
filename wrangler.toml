@@ -9,7 +9,7 @@ not_found_handling = "single-page-application"
 
 [vars]
 SUPERADMIN_EMAIL = "amrutheshkn3@gmail.com"
-VITE_GOOGLE_CLIENT_ID = "584035387493-tg40iggdrqb3hsu6n5j1v43q717g5pmq.apps.googleusercontent.com"
+VITE_GOOGLE_CLIENT_ID = "584035387493-5ik74b7k1l0v7k4psllqp8n898omnufb.apps.googleusercontent.com"
 
 [[d1_databases]]
 binding = "D1_DATABASE"
