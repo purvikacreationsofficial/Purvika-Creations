@@ -108,6 +108,7 @@ export interface MutateResult {
   success: boolean;
   error?: string;
   product?: Product;
+  discount?: DiscountCode;
 }
 
 export interface CatalogData {

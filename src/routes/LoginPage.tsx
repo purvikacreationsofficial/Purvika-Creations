@@ -153,7 +153,7 @@ export function LoginPage() {
           <div className="flex justify-center">
             <Logo height={36} tone="light" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-text">Welcome to Styvio</h1>
+          <h1 className="mt-4 text-2xl font-bold text-text">Welcome to Purvika Creations</h1>
           <p className="mt-1 text-sm text-text-muted">Sign in to track orders, save addresses, and check out faster.</p>
         </div>
 

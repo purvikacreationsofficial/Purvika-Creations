@@ -204,7 +204,7 @@ export function CheckoutPage() {
       key: orderResult.keyId,
       amount: orderResult.amount,
       currency: orderResult.currency,
-      name: 'Styvio',
+      name: 'Purvika Creations',
       description: 'Order payment',
       order_id: orderResult.providerOrderId,
       prefill: { name: form.name, contact: form.phone },

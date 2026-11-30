@@ -1,4 +1,4 @@
-# Styvio — Cloudflare Pages + D1 + KV E-Commerce
+# Purvika Creations — Cloudflare Pages + D1 + KV E-Commerce
 
 A mobile-first e-commerce storefront built with React Router v7, TypeScript (strict mode), and Cloudflare Pages Functions. Uses D1 as the source of truth and KV for fast catalog reads.
 

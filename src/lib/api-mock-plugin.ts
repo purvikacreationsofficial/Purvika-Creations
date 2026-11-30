@@ -132,7 +132,7 @@ async function handleApiRoute(req: IncomingMessage, res: ServerResponse): Promis
         repo,
         pepper: DEV_OTP_PEPPER,
         sendCode: async (to, code) => {
-          console.log(`[dev] Styvio login code for ${to}: ${code}`);
+          console.log(`[dev] Purvika Creations login code for ${to}: ${code}`);
           return { ok: true };
         },
       },

@@ -10,11 +10,13 @@ import type { DiscountCode, DiscountInput, User } from '@/lib/types';
 
 interface AdminDiscountsPageProps { currentUser: User; }
 
-type FormState = Omit<DiscountInput, 'id' | 'discount_value' | 'minimum_order_paise' | 'max_uses'> & {
+type FormState = Omit<DiscountInput, 'id' | 'discount_value' | 'minimum_order_paise' | 'max_uses' | 'starts_at' | 'expires_at'> & {
   id?: string;
   discount_value: string;
   minimum_order: string;
   max_uses: string;
+  starts_at: string;
+  expires_at: string;
 };
 
 const blankForm: FormState = {

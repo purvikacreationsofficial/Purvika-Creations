@@ -10,14 +10,14 @@ const RESEND_URL = 'https://api.resend.com/emails';
 export async function sendLoginCodeEmail(env: EmailEnv, to: string, code: string): Promise<SendResult> {
   if (!env.RESEND_API_KEY || !env.RESEND_FROM) return { ok: false, error: 'email_not_configured' };
 
-  const text = `Your Styvio login code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`;
+  const text = `Your Purvika Creations login code is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email.`;
   const html = `<p>Your Styvio login code is <strong>${code}</strong>. It expires in 10 minutes.</p><p>If you did not ask for it, ignore this email.</p>`;
 
   try {
     const res = await fetch(RESEND_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.RESEND_FROM, to: [to], subject: 'Your Styvio login code', text, html }),
+      body: JSON.stringify({ from: env.RESEND_FROM, to: [to], subject: 'Your Purvika Creations login code', text, html }),
     });
     if (!res.ok) {
       console.error(`login email rejected: ${res.status}`);
